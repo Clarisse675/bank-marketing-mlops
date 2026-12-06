@@ -1,4 +1,8 @@
 /.venv/
-/data/n__pycache__/
+/data/
+__pycache__/
+*.py[cod]
 *.pkl
 .env
+mlflow.db
+mlruns/
