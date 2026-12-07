@@ -15,7 +15,7 @@ def test_toutes_les_colonnes(jeu):
     X, _ = jeu
     assert sorted(NUMERIQUES + CATEGORIELLES + TAUX_MOIS) == sorted(X.columns)
 
- 
+
 @pytest.mark.parametrize("model", MODELES)
 def test_proba_entre_0_et_1(jeu, model):
     X, y = jeu

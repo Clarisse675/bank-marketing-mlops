@@ -50,5 +50,6 @@ def main() -> None:
     print(f"Meilleur ({args.model} / {args.scaler}) : {grid.best_params_}")
     print(f"PR AUC (CV) = {grid.best_score_:.3f}")
 
+
 if __name__ == "__main__":
     main()

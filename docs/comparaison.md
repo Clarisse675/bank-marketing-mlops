@@ -23,3 +23,20 @@
 
 4. **Pourquoi chercher sur le train seulement, jamais sur la validation ni le test ?**
    * Le jeu de `validation` doit rester vierge pour choisir objectivement le modèle final et son seuil métier, tandis que le jeu de `test` sert uniquement à estimer la performance réelle en production. Si l'on réglait les hyperparamètres sur la validation ou le test, il y aurait une fuite d'information (*data leakage*) et le score final serait artificiellement optimiste.
+
+
+
+## Choix du modèle final (MLflow)
+
+| Modèle (`standard`) | Seuil optimal | PR AUC (CV) | Coût validation (`cout_val`) | Coût test (`cout_test`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **hgb** | 0,10 | 0,428 | 28 395 € | 28 650 € |
+| **rf** | 0,10 | 0,418 | 29 685 € | 29 890 € |
+| **logreg** | 0,10 | 0,390 | 32 185 € | 31 330 € |
+| **knn** | 0,10 | 0,332 | 32 620 € | 33 120 € |
+
+1. **Quel modèle choisissez-vous, et pourquoi ?**
+   * Nous choisissons `hgb` (`HistGradientBoostingClassifier`) avec `StandardScaler` et le seuil de décision `0,10`. C'est le modèle qui minimise le coût métier sur le jeu de validation, tout en obtenant la meilleure PR AUC.
+
+2. **Pourquoi choisir sur `cout_val` et pas sur `cout_test` ?**
+   * Le jeu de `validation` sert à comparer les modèles et à fixer le seuil de décision. Si l'on choisissait le modèle en regardant `cout_test`, le jeu de test participerait à la sélection : il perdrait son rôle d'arbitre indépendant et l'estimation du coût futur en production serait biaisée. `cout_test` sert uniquement à annoncer la performance attendue du modèle déjà retenu.
