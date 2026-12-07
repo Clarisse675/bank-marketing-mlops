@@ -1,9 +1,12 @@
-from sklearn.compose import ColumnTransformer # une préparation par groupe de colonnes
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier # (+ rf, à ajouter)
+from sklearn.compose import ColumnTransformer  # une préparation par groupe de colonnes
+from sklearn.ensemble import (  # (+ rf, à ajouter)
+    HistGradientBoostingClassifier,
+    RandomForestClassifier,
+)
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold # plis pour le TargetEncoder
+from sklearn.model_selection import StratifiedKFold  # plis pour le TargetEncoder
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.pipeline import Pipeline # enchaîne préparation puis modèle
+from sklearn.pipeline import Pipeline  # enchaîne préparation puis modèle
 from sklearn.preprocessing import (
     MinMaxScaler,
     OneHotEncoder,
@@ -24,7 +27,8 @@ NUMERIQUES = [
     "deja_contacte",
     "solde_negatif",
     "nb_contacts_total",
-] # les 9 colonnes de nombres (int64), dont 3 de la séance 2
+    "a_un_credit",
+]  # les 9 colonnes de nombres (int64), dont 3 de la séance 2
 CATEGORIELLES = [
     "job",
     "marital",
@@ -35,34 +39,40 @@ CATEGORIELLES = [
     "contact",
     "poutcome",
     "tranche_age",
-] # les 9 colonnes de texte (object), sauf month
-TAUX_MOIS = ["month"] # le mois → son taux de « oui » (taux_mois, séance 2)
+]  # les 9 colonnes de texte (object), sauf month
+TAUX_MOIS = ["month"]  # le mois → son taux de « oui » (taux_mois, séance 2)
 
-MODELES = ["logreg", "hgb", "rf", "knn"] # à compléter : "rf", "knn"
+MODELES = ["logreg", "hgb", "rf", "knn"]  # à compléter : "rf", "knn"
 SCALERS = {
-    "standard": StandardScaler, 
-    "robust": RobustScaler, 
-    "minmax": MinMaxScaler
-    } # à compléter : "robust", "minmax"
+    "standard": StandardScaler,
+    "robust": RobustScaler,
+    "minmax": MinMaxScaler,
+}  # à compléter : "robust", "minmax"
 
 
 def build_preprocessing(scaler: str = "standard") -> ColumnTransformer:
     """Préparation des colonnes : apprise sur le train seulement (au fit)."""
-    if scaler not in SCALERS: # normalisation inconnue → on refuse
+    if scaler not in SCALERS:  # normalisation inconnue → on refuse
         raise ValueError(f"Normalisation inconnue : {scaler}")
-    plis = StratifiedKFold(5, shuffle=True, random_state=42) # mêmes plis à chaque fit
-    return ColumnTransformer([
-        ("numeriques", SCALERS[scaler](), NUMERIQUES), # () crée l'objet
-        ("categorielles", OneHotEncoder(handle_unknown="ignore"), # 0/1, et une
-        CATEGORIELLES), # catégorie jamais vue ne plante pas
-        ("taux_mois", TargetEncoder(cv=plis), TAUX_MOIS), # appris sans fuite
-    ])
+    plis = StratifiedKFold(5, shuffle=True, random_state=42)  # mêmes plis à chaque fit
+    return ColumnTransformer(
+        [
+            ("numeriques", SCALERS[scaler](), NUMERIQUES),  # () crée l'objet
+            (
+                "categorielles",
+                OneHotEncoder(handle_unknown="ignore"),  # 0/1, et une
+                CATEGORIELLES,
+            ),  # catégorie jamais vue ne plante pas
+            ("taux_mois", TargetEncoder(cv=plis), TAUX_MOIS),  # appris sans fuite
+        ]
+    )
 
 
-def build_pipeline(model: str = "logreg", scaler: str = "standard",
-                    **params) -> Pipeline: # params = hyperparamètres du modèle
+def build_pipeline(
+    model: str = "logreg", scaler: str = "standard", **params
+) -> Pipeline:  # params = hyperparamètres du modèle
     if model == "logreg":
-        classifier = LogisticRegression(max_iter=1000, **params) # linéaire
+        classifier = LogisticRegression(max_iter=1000, **params)  # linéaire
     elif model == "hgb":
         classifier = HistGradientBoostingClassifier(random_state=42, **params)
     # à compléter : "rf" → RandomForestClassifier(n_estimators=200,
@@ -75,6 +85,10 @@ def build_pipeline(model: str = "logreg", scaler: str = "standard",
     elif model == "knn":
         classifier = KNeighborsClassifier(n_neighbors=50, **params)
     else:
-        raise ValueError(f"Modèle inconnu : {model}") # autre nom → erreur claire
-    return Pipeline([("preparation", build_preprocessing(scaler)), # 1 : préparer
-                    ("modele", classifier)]) # 2 : prédire
+        raise ValueError(f"Modèle inconnu : {model}")  # autre nom → erreur claire
+    return Pipeline(
+        [
+            ("preparation", build_preprocessing(scaler)),  # 1 : préparer
+            ("modele", classifier),
+        ]
+    )  # 2 : prédire
