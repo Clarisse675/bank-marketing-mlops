@@ -5,8 +5,8 @@ import argparse
 import pandas as pd
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 
-from mlops_projet.data.split import SEED, charger_et_decouper
-from mlops_projet.models.pipeline import MODELES, SCALERS, build_pipeline
+from src.mlops_projet.data.split import SEED, charger_et_decouper
+from src.mlops_projet.models.pipeline import MODELES, SCALERS, build_pipeline
 
 GRILLES: dict[str, dict[str, list]] = {
     "logreg": {"modele__C": [0.01, 0.1, 1.0]},
